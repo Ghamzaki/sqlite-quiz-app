@@ -1,11 +1,17 @@
+import os
+from dotenv import load_dotenv
 from flask import Flask, render_template, session, url_for, request, flash, redirect
 import sqlite3
 from quiz_data import quiz_questions
 from werkzeug.security import generate_password_hash, check_password_hash
 
+load_dotenv()
 
 app = Flask(__name__)
-app.secret_key = '59222677c8508ae7b466e64e573f477771a1b8b1b60b4cf17d56eb804d8919df'
+app.config["SECRET_KEY"] = os.getenv("SECRET_KEY")
+
+if not app.config["SECRET_KEY"]:
+    raise RuntimeError("SECRET_KEY is not configured")
 
 @app.route("/")
 def home():
@@ -110,4 +116,6 @@ def result():
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(
+        debug=os.getenv("FLASK_DEBUG", "False").lower() == "true"
+    )
